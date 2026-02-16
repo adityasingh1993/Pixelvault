@@ -1,0 +1,49 @@
+# Virtual environment
+.venv/
+venv/
+
+# Data directory
+data/
+
+# Credentials (NEVER commit)
+client_secrets.json
+*.json.bak
+
+# Google creds
+.pixelvault/
+
+# Setup / skill files
+pixelvault-antigravity-setup/
+SKILL.md
+STATE.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Debug scripts
+debug_*.py
+
+# Zip archives
+*.zip
+
+# Gemini agent artifacts
+.gemini/
+.agent/
+
+# Env files
+.env

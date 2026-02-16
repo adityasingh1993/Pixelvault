@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-900 text-gray-100">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelVault</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gray: {
+                            900: '#111827',
+                            800: '#1f2937',
+                            700: '#374151',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="h-full flex flex-col overflow-hidden font-sans antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Header / Search Bar -->
+    <header class="flex-none p-4 z-20 relative">
+        <div class="max-w-4xl mx-auto flex items-center gap-4">
+            <!-- Search Container -->
+            <div class="flex-1 relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="search"
+                        class="w-5 h-5 text-gray-400 group-focus-within:text-blue-400 transition-colors"></i>
+                </div>
+                <input type="text" id="searchInput"
+                    class="w-full bg-gray-800 border border-gray-700 text-gray-100 rounded-xl py-3 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-500 shadow-lg transition-shadow"
+                    placeholder="Search photos (e.g., 'cat on sofa', '2023')" autocomplete="off">
+                <div class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                    <button id="clearSearchBtn" class="hidden text-gray-500 hover:text-gray-300">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                    <span
+                        class="text-xs text-gray-600 ml-2 border border-gray-700 rounded px-1.5 py-0.5 hidden sm:inline-block">/</span>
+                </div>
+            </div>
+
+            <!-- Settings Button -->
+            <button id="settingsBtn"
+                class="p-3 bg-gray-800 rounded-xl hover:bg-gray-700 text-gray-400 hover:text-white transition-colors border border-gray-700">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="max-w-4xl mx-auto mt-4 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <button
+                class="filter-chip active flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-600 text-white shadow-sm border border-transparent transition-all"
+                data-source="all">
+                All
+            </button>
+            <button
+                class="filter-chip flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700 transition-all"
+                data-source="local">
+                <i data-lucide="folder" class="w-3 h-3"></i> Local
+            </button>
+            <button
+                class="filter-chip flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700 transition-all"
+                data-source="google_photos">
+                <i data-lucide="cloud" class="w-3 h-3"></i> Google Photos
+            </button>
+            <button
+                class="filter-chip flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 border border-gray-700 transition-all"
+                data-source="apple_photos">
+                <i data-lucide="image" class="w-3 h-3"></i> Apple Photos
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-4 md:px-8 custom-scrollbar relative" id="mainScroll">
+
+        <!-- Empty State / Intro -->
+        <div id="introState" class="hidden flex flex-col items-center justify-center h-full text-center pb-20">
+            <div
+                class="w-20 h-20 bg-gray-800 rounded-2xl flex items-center justify-center mb-6 shadow-xl border border-gray-700">
+                <i data-lucide="image" class="w-10 h-10 text-blue-500"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-white mb-3">PixelVault</h1>
+            <p class="text-gray-400 max-w-md mx-auto mb-8">
+                Your private, AI-powered photo search engine. <br>
+                Search by content, date, or location.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg">
+                <button onclick="document.getElementById('searchInput').focus()"
+                    class="flex flex-col items-center p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-blue-500 hover:bg-gray-750 transition-all group">
+                    <i data-lucide="search" class="w-6 h-6 text-gray-400 group-hover:text-blue-400 mb-3"></i>
+                    <span class="font-medium text-gray-200">Start Searching</span>
+                </button>
+                <button onclick="app.openSettings()"
+                    class="flex flex-col items-center p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-green-500 hover:bg-gray-750 transition-all group">
+                    <i data-lucide="plus" class="w-6 h-6 text-gray-400 group-hover:text-green-400 mb-3"></i>
+                    <span class="font-medium text-gray-200">Add Photos</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState"
+            class="hidden absolute inset-0 flex items-center justify-center bg-gray-900 bg-opacity-80 z-10">
+            <div class="loader"></div>
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" class="hidden flex flex-col items-center justify-center h-full text-center pb-20">
+            <i data-lucide="search-x" class="w-12 h-12 text-gray-600 mb-4"></i>
+            <p class="text-xl text-gray-400">No photos found.</p>
+            <p class="text-sm text-gray-500 mt-2">Try adjusting your search terms.</p>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="resultsGrid" class="masonry-grid pb-20">
+            <!-- Photo Cards will be injected here -->
+        </div>
+
+    </main>
+
+    <!-- Status Bar -->
+    <footer
+        class="flex-none bg-gray-800 border-t border-gray-700 p-2 text-xs text-center text-gray-400 z-20 flex justify-between px-4 items-center">
+        <div id="statusBarText">Ready</div>
+        <div id="indexingStatus" class="flex items-center gap-2 hidden">
+            <div class="loader w-3 h-3 border-2"></div>
+            <span>Indexing...</span>
+            <div class="w-24 h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                <div id="indexProgressBar" class="h-full bg-blue-500 w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Photo Detail Modal -->
+    <div id="photoModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog"
+        aria-modal="true">
+        <div class="absolute inset-0 bg-black bg-opacity-90 transition-opacity backdrop-blur-sm"
+            onclick="app.closeModal()"></div>
+
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                <div
+                    class="relative transform overflow-hidden rounded-lg bg-gray-900 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-5xl border border-gray-700 flex flex-col md:flex-row max-h-[90vh]">
+
+                    <!-- Close Button -->
+                    <button onclick="app.closeModal()"
+                        class="absolute top-4 right-4 z-20 p-2 bg-black bg-opacity-50 rounded-full text-white hover:bg-opacity-70">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Image Section -->
+                    <div class="bg-black flex-1 flex items-center justify-center relative min-h-[50vh] md:min-h-0">
+                        <img id="modalImage" src="" alt="Photo" class="max-h-full max-w-full object-contain">
+                    </div>
+
+                    <!-- Sidebar Info -->
+                    <div
+                        class="w-full md:w-80 bg-gray-800 p-6 overflow-y-auto flex-none border-t md:border-t-0 md:border-l border-gray-700">
+                        <h3 class="text-lg font-medium leading-6 text-white mb-1 truncate" id="modalFilename">
+                            IMG_1234.jpg</h3>
+                        <p class="text-sm text-gray-400 mb-6" id="modalDate">July 15, 2023</p>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase">Source</label>
+                                <div class="flex items-center gap-2 mt-1 text-gray-200" id="modalSource">
+                                    <i data-lucide="folder" class="w-4 h-4"></i> Local
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase">Path</label>
+                                <p class="mt-1 text-sm text-gray-300 break-all" id="modalPath">/Photos/Vacation/IMG.jpg
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-500 uppercase">Score</label>
+                                    <p class="mt-1 text-sm text-green-400" id="modalScore">0.85</p>
+                                </div>
+                            </div>
+
+                            <div class="pt-6">
+                                <a id="modalDeepLink" href="#" target="_blank"
+                                    class="block w-full text-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-blue-500">
+                                    Open File
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Sidebar -->
+    <div id="settingsPanel"
+        class="fixed inset-y-0 right-0 w-80 bg-gray-800 border-l border-gray-700 shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+        <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-white">Settings</h2>
+            <button onclick="app.closeSettings()" class="text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-8">
+            <!-- Sources Section -->
+            <section>
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-4">Sources</h3>
+                <div id="sourcesList" class="space-y-3 mb-4">
+                    <!-- Source items injected here -->
+                </div>
+                <button onclick="app.addLocalSource()"
+                    class="w-full py-2 border border-dashed border-gray-600 rounded-lg text-gray-400 hover:text-white hover:border-gray-500 hover:bg-gray-700/50 transition-all flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="folder-plus" class="w-4 h-4"></i> Add Local Folder
+                </button>
+                <button onclick="app.addGooglePhotosSource()"
+                    class="w-full mt-2 py-2 border border-dashed border-gray-600 rounded-lg text-gray-400 hover:text-white hover:border-gray-500 hover:bg-gray-700/50 transition-all flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="cloud" class="w-4 h-4"></i> Connect Google Photos
+                </button>
+                <button onclick="app.pickGooglePhotos()"
+                    class="w-full mt-2 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all flex items-center justify-center gap-2 text-sm font-medium">
+                    <i data-lucide="image-plus" class="w-4 h-4"></i> Pick Photos from Google
+                </button>
+                <div id="pickerStatus" class="mt-2 text-xs text-blue-400 text-center hidden">
+                    Waiting for photo selection...
+                </div>
+            </section>
+
+            <!-- Indexing Section -->
+            <section>
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-4">Indexing</h3>
+                <button onclick="app.triggerReindex()" id="reindexBtn"
+                    class="w-full px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Re-index All
+                </button>
+                <div id="settingsIndexStatus" class="mt-2 text-xs text-gray-400 text-center hidden">
+                    Indexing in progress...
+                </div>
+            </section>
+        </div>
+
+        <div class="p-4 border-t border-gray-700 text-center">
+            <p class="text-xs text-gray-500">PixelVault v0.1.0</p>
+        </div>
+    </div>
+
+    <!-- Overlay for Settings -->
+    <div id="settingsOverlay" onclick="app.closeSettings()"
+        class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity"></div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

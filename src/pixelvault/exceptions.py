@@ -1,0 +1,13 @@
+class PixelVaultError(Exception): pass
+class ConfigError(PixelVaultError): pass
+class StorageError(PixelVaultError): pass
+class VectorStoreError(StorageError): pass
+class MetadataDBError(StorageError): pass
+class SourceError(PixelVaultError): pass
+class AuthError(SourceError): pass
+class SyncError(SourceError): pass
+class AIError(PixelVaultError): pass
+class ModelLoadError(AIError): pass
+class EncodingError(AIError): pass
+class SearchError(PixelVaultError): pass
+class IndexError(PixelVaultError): pass
